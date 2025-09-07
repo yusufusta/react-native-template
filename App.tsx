@@ -1,45 +1,45 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import React from 'react';
+import { useColorScheme } from 'react-native';
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useThemeStore } from './src/stores/theme';
+import { lightTheme, darkTheme } from './src/styles/theme';
+import AppNavigator from './src/navigation/AppNavigator';
+import { AuthProvider } from './src/context/AuthContext';
+import { LoadingProvider } from './src/context/LoadingContext';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import './src/stores/language';
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+const queryClient = new QueryClient();
 
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
-}
+const App = () => {
+  const isSystemDark = useColorScheme() === 'dark';
+  const { isDark } = useThemeStore();
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
+  const currentTheme = isDark || isSystemDark ? darkTheme : lightTheme;
 
   return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
+    <AuthProvider>
+      <LoadingProvider>
+        <QueryClientProvider client={queryClient}>
+          <NavigationContainer theme={{
+            ...DefaultTheme,
+            dark: isDark,
+            colors: {
+              primary: currentTheme.colors.primary,
+              background: currentTheme.colors.background,
+              card: currentTheme.colors.background,
+              text: currentTheme.colors.text,
+              border: currentTheme.colors.text,
+              notification: currentTheme.colors.primary,
+            },
+          }}>
+            <AppNavigator />
+          </NavigationContainer>
+        </QueryClientProvider>
+      </LoadingProvider>
+    </AuthProvider>
   );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
+};
 
 export default App;
